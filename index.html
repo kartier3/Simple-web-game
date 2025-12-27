@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Andrey for you</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      background: #000;
+      color: #ffff;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .game {
+      background: #000;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.2);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin: 0.5rem 0;
+    }
+
+    input,
+       button {
+      width: 100%;
+     height: 48px;
+     font-size: 1rem;
+     border-radius: 8px;
+     box-sizing: border-box;
+    }
+
+
+    .guess-btn {
+      background: #facc15;
+      width: 100%;
+    }
+
+    .play-again {
+      background: #22d3ee;
+    }
+
+    .message {
+      min-height: 2rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game">
+    <div class="stats">
+      <span id="attempts">Attempts: 0</span>
+      <span id="best">Best: -</span>
+    </div>
+
+    <h1>?</h1>
+
+    <p class="message" id="message">
+      Guess a number between 1–100
+    </p>
+
+    <input
+      type="number"
+      id="guessInput"
+      min="1"
+      max="100"
+      placeholder="Enter your guess"
+    />
+
+    <button class="guess-btn" id="guessBtn">GUESS</button>
+    <button class="play-again" id="playAgainBtn" style="display:none;">
+      Play Again
+    </button>
+  </div>
+
+  <script>
+    let targetNumber;
+    let attempts = 0;
+    let gameWon = false;
+
+    const attemptsEl = document.querySelector("#attempts");
+    const bestattaemp = document.querySelector("#best");
+    const messageEl = document.querySelector("#message");
+    const inputEl = document.querySelector("#guessInput");
+    const guessBtn = document.querySelector("#guessBtn");
+    const playAgainBtn = document.querySelector("#playAgainBtn");
+
+
+    let bestScore = localStorage.getItem("guessBest");
+    bestScore = bestScore ? parseInt(bestScore) : null;
+
+    function updateBest() {
+      bestattaemp.textContent = "Best: " + (bestScore ?? "-");
+    }
+
+    function startNewGame() {
+      targetNumber = Math.floor(Math.random() * 100) + 1;
+      attempts = 0;
+      gameWon = false;
+      inputEl.value = "";
+      messageEl.textContent = "Guess a number between 1–100";
+      attemptsEl.textContent = "Attempts: 0";
+      guessBtn.style.display = "block";
+      playAgainBtn.style.display = "none";
+    }
+
+    function handleGuess() {
+      if (gameWon) return;
+
+      const guess = parseInt(inputEl.value);
+
+      if (isNaN(guess) || guess < 1 || guess > 100) {
+        messageEl.textContent = "Please enter a valid number (1–100)";
+        return;
+      }
+
+      attempts++;
+      attemptsEl.textContent = "ATTEMPTS: " + attempts;
+
+      if (guess === targetNumber) {
+        gameWon = true;
+        messageEl.textContent = `🎉 Correct! You got it in ${attempts} attempts!`;
+
+        if (!bestScore || attempts < bestScore) {
+          bestScore = attempts;
+          localStorage.setItem("guessBest", attempts);
+          updateBest();
+        }
+
+        guessBtn.style.display = "none";
+        playAgainBtn.style.display = "block";
+      } else if (guess < targetNumber) {
+        messageEl.textContent = " Too low! Try higher...";
+      } else {
+        messageEl.textContent = " Too high! Try lower...";
+      }
+
+      inputEl.value = "";
+    }
+
+    guessBtn.addEventListener("click", handleGuess);
+    playAgainBtn.addEventListener("click", startNewGame);
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleGuess();
+    });
+
+    updateBest();
+    startNewGame();
+  </script>
+
+</body>
+</html>
